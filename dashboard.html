@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Face DTR & HRIS Portal</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #f0f2f5;
+      color: #1c1e21;
+      margin: 0;
+      padding: 16px;
+    }
+    .container {
+      max-width: 1050px;
+      margin: 0 auto;
+    }
+    .card {
+      background: #ffffff;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+    .login-card {
+      max-width: 420px;
+      margin: 40px auto;
+      text-align: center;
+    }
+    .logo {
+      max-width: 170px;
+      max-height: 90px;
+      margin-bottom: 8px;
+      object-fit: contain;
+    }
+    h1, h2, h3 {
+      margin-top: 0;
+      color: #1c1e21;
+    }
+    label {
+      display: block;
+      text-align: left;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: #444;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 11px 12px;
+      font-size: 0.95rem;
+      border: 1.5px solid #ccd0d5;
+      border-radius: 8px;
+      margin-bottom: 14px;
+      font-family: inherit;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: #4FB7B3;
+      outline: none;
+    }
+    button {
+      padding: 11px 16px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      color: #fff;
+      transition: 0.2s;
+    }
+    button:disabled {
+      background: #cccccc !important;
+      cursor: not-allowed;
+    }
+    .btn-primary { background: #4FB7B3; width: 100%; }
+    .btn-primary:hover { background: #3ea39f; }
+    .btn-navy { background: #31326F; }
+    .btn-navy:hover { background: #232454; }
+    .btn-green { background: #28a745; padding: 7px 12px; font-size: 0.85rem; }
+    .btn-red { background: #dc3545; padding: 7px 12px; font-size: 0.85rem; }
+    .btn-outline {
+      background: #f0f2f5;
+      color: #333;
+      border: 1px solid #d0d5dd;
+    }
+    .header-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: #e6f4ea;
+      color: #137333;
+    }
+    .badge-role {
+      background: #e8eaf6;
+      color: #31326F;
+    }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+      border-bottom: 2px solid #e4e6eb;
+      padding-bottom: 10px;
+    }
+    .tab-btn {
+      background: #f0f2f5;
+      color: #444;
+    }
+    .tab-btn.active {
+      background: #31326F;
+      color: #ffffff;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+    }
+    .table-wrap {
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    th, td {
+      border: 1px solid #e4e6eb;
+      padding: 9px 10px;
+      text-align: left;
+      white-space: nowrap;
+    }
+    th {
+      background: #31326F;
+      color: #ffffff;
+      font-weight: 600;
+    }
+    tr:nth-child(even) {
+      background: #f9fafb;
+    }
+    .status-pill {
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .st-pending { background: #fef7e0; color: #b06000; }
+    .st-approved { background: #e6f4ea; color: #137333; }
+    .st-rejected { background: #fce8e6; color: #c5221f; }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .stat-box {
+      background: #f7f8fa;
+      border: 1px solid #e4e6eb;
+      border-radius: 8px;
+      padding: 12px;
+      text-align: center;
+    }
+    .stat-box .val {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #31326F;
+    }
+    .stat-box .lbl {
+      font-size: 0.78rem;
+      color: #666;
+      margin-top: 3px;
+    }
+    .err { color: #dc3545; font-weight: 600; font-size: 0.9rem; }
+    .ok { color: #28a745; font-weight: 600; font-size: 0.9rem; }
+    .hidden { display: none !important; }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .no-print { display: none !important; }
+      .card { box-shadow: none; border: none; padding: 0; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <!-- LOGIN VIEW -->
+  <div id="loginView" class="card login-card">
+    <img src="WHYFI OPS - DUAL TONE.png" alt="Company Logo" class="logo" onerror="this.style.display='none'">
+    <h2>Employee & HRIS Portal</h2>
+    <p style="color:#666; font-size:0.9rem; margin-bottom:20px;">Sign in with your registered work email and Employee ID</p>
+
+    <label for="loginEmail">Work Email</label>
+    <input type="email" id="loginEmail" placeholder="name@ravcomminc.com">
+
+    <label for="loginEmpId">Employee ID</label>
+    <input type="tel" id="loginEmpId" placeholder="10XXX" maxlength="5" inputmode="numeric" onkeydown="if(event.key==='Enter') handlePortalLogin()">
+
+    <button class="btn-primary" id="portalLoginBtn" onclick="handlePortalLogin()">Sign In</button>
+    <p id="portalLoginErr" class="err" style="margin-top:12px;"></p>
+  </div>
+
+  <!-- DASHBOARD VIEW -->
+  <div id="dashboardView" class="hidden">
+    <div class="card header-bar no-print">
+      <div>
+        <h2 id="userTitle" style="margin-bottom:4px;">Welcome</h2>
+        <div style="font-size:0.9rem; color:#555;">
+          <span id="userMeta"></span> &nbsp;
+          <span id="userRoleBadge" class="badge badge-role"></span>
+        </div>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn-outline" onclick="refreshDashboard()">↻ Refresh</button>
+        <button class="btn-red" onclick="logoutPortal()">Logout</button>
+      </div>
+    </div>
+
+    <!-- NAVIGATION TABS -->
+    <div class="tabs no-print">
+      <button class="tab-btn active" id="tabBtn-dtr" onclick="switchTab('dtr')">Electronic Time Card (DTR)</button>
+      <button class="tab-btn" id="tabBtn-requests" onclick="switchTab('requests')">File & Track Requests</button>
+      <button class="tab-btn hidden" id="tabBtn-manager" onclick="switchTab('manager')">Team & Manager Approvals</button>
+      <button class="tab-btn hidden" id="tabBtn-admin" onclick="switchTab('admin')">Admin HR & DTR Export</button>
+    </div>
+
+    <!-- TAB 1: ELECTRONIC TIME CARD (DTR) -->
+    <div id="tab-dtr" class="card">
+      <div class="header-bar no-print" style="margin-bottom:14px;">
+        <h3 style="margin:0;">Electronic Time Card</h3>
+        <button class="btn-outline" onclick="window.print()">🖨️ Print Time Card</button>
+      </div>
+
+      <div class="grid-3 no-print">
+        <div id="dtrEmpSelectWrap" class="hidden">
+          <label for="dtrEmpSelect">Employee</label>
+          <select id="dtrEmpSelect"></select>
+        </div>
+        <div>
+          <label for="dtrStart">Start Date</label>
+          <input type="date" id="dtrStart">
+        </div>
+        <div>
+          <label for="dtrEnd">End Date</label>
+          <input type="date" id="dtrEnd">
+        </div>
+        <div style="display:flex; align-items:flex-end;">
+          <button class="btn-navy" style="width:100%; margin-bottom:14px;" onclick="loadTimeCard()">Generate DTR</button>
+        </div>
+      </div>
+
+      <p id="dtrStatusMsg" style="font-size:0.9rem;"></p>
+
+      <div id="timeCardOutput" class="hidden">
+        <div style="background:#f7f8fa; border:1px solid #e4e6eb; border-radius:8px; padding:12px; margin-bottom:14px; font-size:0.88rem;">
+          <div class="grid-2">
+            <div><strong>Employee:</strong> <span id="tcName"></span> (<span id="tcId"></span>)</div>
+            <div><strong>Department:</strong> <span id="tcDept"></span></div>
+            <div><strong>Cutoff Period:</strong> <span id="tcPeriod"></span></div>
+            <div><strong>Generated At:</strong> <span id="tcPrinted"></span></div>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Day Type</th>
+                <th>Time In</th>
+                <th>Time Out</th>
+                <th>Work Hrs</th>
+                <th>Late Hrs</th>
+                <th>Undertime</th>
+                <th>Remarks</th>
+              </tr>
+            </thead>
+            <tbody id="tcBody"></tbody>
+          </table>
+        </div>
+
+        <div class="summary-grid" id="tcSummary"></div>
+      </div>
+    </div>
+
+    <!-- TAB 2: FILE & TRACK REQUESTS -->
+    <div id="tab-requests" class="hidden">
+      <div class="card">
+        <h3>Submit Overtime, Leave, or Attendance Adjustment</h3>
+        <div class="grid-3">
+          <div>
+            <label for="reqType">Request Category</label>
+            <select id="reqType" onchange="updateSubTypes()">
+              <option value="Overtime">Overtime</option>
+              <option value="Leave">Leave</option>
+              <option value="Official Business">Official Business</option>
+              <option value="DTR Correction">DTR Correction</option>
+            </select>
+          </div>
+          <div>
+            <label for="reqSubType">Sub Type</label>
+            <select id="reqSubType">
+              <option value="Regular OT">Regular OT</option>
+              <option value="Restday OT">Restday OT</option>
+            </select>
+          </div>
+          <div>
+            <label for="reqDate">Effective Date</label>
+            <input type="date" id="reqDate">
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label for="reqTimeOrHrs">Hours or Time Range</label>
+            <input type="text" id="reqTimeOrHrs" placeholder="e.g., 2.5 hrs or 05:00 PM - 07:30 PM">
+          </div>
+          <div>
+            <label for="reqReason">Reason / Notes</label>
+            <input type="text" id="reqReason" placeholder="Brief justification">
+          </div>
+        </div>
+
+        <button class="btn-primary" id="submitReqBtn" style="max-width:240px;" onclick="submitNewRequest()">Submit Request</button>
+        <p id="reqSubmitMsg" style="margin-top:10px;"></p>
+      </div>
+
+      <div class="card">
+        <h3>My Submitted Requests</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Req ID</th>
+                <th>Filed</th>
+                <th>Type</th>
+                <th>Sub Type</th>
+                <th>Date</th>
+                <th>Time/Hrs</th>
+                <th>Reason</th>
+                <th>Manager</th>
+                <th>Admin</th>
+                <th>Final Status</th>
+              </tr>
+            </thead>
+            <tbody id="myReqBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: MANAGER APPROVALS & TEAM LOGS -->
+    <div id="tab-manager" class="hidden">
+      <div class="card">
+        <h3>Pending Manager Approvals</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Req ID</th>
+                <th>Employee</th>
+                <th>Type</th>
+                <th>Date</th>
+                <th>Time/Hrs</th>
+                <th>Reason</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="mgrQueueBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Direct Reports & Recent Selfie Logs</h3>
+        <div class="grid-2" style="max-width:520px;">
+          <div>
+            <label for="subSelect">Select Team Member</label>
+            <select id="subSelect"></select>
+          </div>
+          <div style="display:flex; align-items:flex-end;">
+            <button class="btn-navy" style="margin-bottom:14px;" onclick="loadSubordinateLogs()">View Recent Logs</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Timestamp</th>
+                <th>Type</th>
+                <th>GPS Coordinates</th>
+                <th>Map</th>
+                <th>Photo Proof</th>
+              </tr>
+            </thead>
+            <tbody id="subLogsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: ADMIN QUEUE -->
+    <div id="tab-admin" class="hidden">
+      <div class="card">
+        <h3>Final HR / Admin Approval Queue</h3>
+        <p style="color:#666; font-size:0.88rem; margin-bottom:14px;">Requests approved by Team Managers awaiting final HR/Admin sign-off.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Req ID</th>
+                <th>Employee</th>
+                <th>Type</th>
+                <th>Date</th>
+                <th>Time/Hrs</th>
+                <th>Reason</th>
+                <th>Manager Status</th>
+                <th>Final Action</th>
+              </tr>
+            </thead>
+            <tbody id="adminQueueBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const API_URL = 'https://script.google.com/macros/s/AKfycbzNLcPXje_xaTqEAAtnGTfcStTC5WKyXmKoIeqN4txHStPm5Fzj_pNNq3VENhyGdt8w/exec';
+
+  let currentUser = null;
+  let dashboardState = null;
+
+  // Set default cutoff dates (1st to today of current month)
+  (function initDates() {
+    const now = new Date();
+    const yyyy = now.getFullYear();
+    const mm = String(now.getMonth() + 1).padStart(2, '0');
+    const dd = String(now.getDate()).padStart(2, '0');
+    document.getElementById('dtrStart').value = `${yyyy}-${mm}-01`;
+    document.getElementById('dtrEnd').value = `${yyyy}-${mm}-${dd}`;
+    document.getElementById('reqDate').value = `${yyyy}-${mm}-${dd}`;
+
+    const saved = sessionStorage.getItem('facedtr_user');
+    if (saved) {
+      currentUser = JSON.parse(saved);
+      enterDashboard();
+    }
+  })();
+
+  async function handlePortalLogin() {
+    const email = document.getElementById('loginEmail').value.trim();
+    const empId = document.getElementById('loginEmpId').value.trim();
+    const errEl = document.getElementById('portalLoginErr');
+    const btn = document.getElementById('portalLoginBtn');
+
+    if (!email || !empId) {
+      errEl.innerText = "Please enter both your work email and Employee ID.";
+      return;
+    }
+
+    errEl.innerText = "";
+    btn.disabled = true;
+    btn.innerText = "Signing in...";
+
+    try {
+      const url = `${API_URL}?action=loginUser&email=${encodeURIComponent(email)}&empId=${encodeURIComponent(empId)}`;
+      const res = await (await fetch(url)).json();
+
+      if (res.valid) {
+        currentUser = res;
+        sessionStorage.setItem('facedtr_user', JSON.stringify(res));
+        enterDashboard();
+      } else {
+        errEl.innerText = res.error || "Invalid credentials.";
+      }
+    } catch (err) {
+      errEl.innerText = "Network error: " + err.message;
+    } finally {
+      btn.disabled = false;
+      btn.innerText = "Sign In";
+    }
+  }
+
+  function logoutPortal() {
+    sessionStorage.removeItem('facedtr_user');
+    currentUser = null;
+    document.getElementById('dashboardView').classList.add('hidden');
+    document.getElementById('loginView').classList.remove('hidden');
+  }
+
+  async function enterDashboard() {
+    document.getElementById('loginView').classList.add('hidden');
+    document.getElementById('dashboardView').classList.remove('hidden');
+
+    document.getElementById('userTitle').innerText = `${currentUser.name} (${currentUser.empId})`;
+    document.getElementById('userMeta').innerText = `${currentUser.dept || 'Operations'} • ${currentUser.email}`;
+    document.getElementById('userRoleBadge').innerText = currentUser.role;
+
+    const isMgrOrAdmin = currentUser.role === 'Manager' || currentUser.role === 'Admin';
+    const isAdmin = currentUser.role === 'Admin';
+
+    document.getElementById('tabBtn-manager').classList.toggle('hidden', !isMgrOrAdmin);
+    document.getElementById('tabBtn-admin').classList.toggle('hidden', !isAdmin);
+    document.getElementById('dtrEmpSelectWrap').classList.toggle('hidden', !isMgrOrAdmin);
+
+    await refreshDashboard();
+    if (isAdmin) {
+      await loadAllEmployeesDropdown();
+    }
+    loadTimeCard();
+  }
+
+  function switchTab(tabName) {
+    ['dtr', 'requests', 'manager', 'admin'].forEach(t => {
+      document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tabName);
+      document.getElementById(`tabBtn-${t}`).classList.toggle('active', t === tabName);
+    });
+  }
+
+  async function refreshDashboard() {
+    const url = `${API_URL}?action=getDashboardData&empId=${encodeURIComponent(currentUser.empId)}&role=${encodeURIComponent(currentUser.role)}`;
+    const res = await (await fetch(url)).json();
+    if (!res.success) return;
+
+    dashboardState = res;
+    renderMyRequests(res.myRequests || []);
+    renderManagerQueue(res.managerQueue || []);
+    renderAdminQueue(res.adminQueue || []);
+    populateSubordinates(res.subordinates || []);
+  }
+
+  async function loadAllEmployeesDropdown() {
+    const res = await (await fetch(`${API_URL}?action=getEmployees`)).json();
+    const sel = document.getElementById('dtrEmpSelect');
+    sel.innerHTML = '';
+    (res || []).forEach(emp => {
+      const opt = document.createElement('option');
+      opt.value = emp.id;
+      opt.textContent = `${emp.id} - ${emp.name}`;
+      if (emp.id === currentUser.empId) opt.selected = true;
+      sel.appendChild(opt);
+    });
+  }
+
+  function populateSubordinates(subs) {
+    const subSel = document.getElementById('subSelect');
+    subSel.innerHTML = '';
+    if (subs.length === 0) {
+      subSel.innerHTML = '<option value="">No direct reports assigned</option>';
+    } else {
+      subs.forEach(s => {
+        const opt = document.createElement('option');
+        opt.value = s.id;
+        opt.textContent = `${s.id} - ${s.name} (${s.dept})`;
+        subSel.appendChild(opt);
+      });
+    }
+
+    if (currentUser.role === 'Manager') {
+      const dtrSel = document.getElementById('dtrEmpSelect');
+      dtrSel.innerHTML = `<option value="${currentUser.empId}">${currentUser.empId} - ${currentUser.name} (Me)</option>`;
+      subs.forEach(s => {
+        const opt = document.createElement('option');
+        opt.value = s.id;
+        opt.textContent = `${s.id} - ${s.name}`;
+        dtrSel.appendChild(opt);
+      });
+    }
+  }
+
+  async function loadTimeCard() {
+    const targetId = (currentUser.role === 'Manager' || currentUser.role === 'Admin')
+      ? (document.getElementById('dtrEmpSelect').value || currentUser.empId)
+      : currentUser.empId;
+
+    const startDate = document.getElementById('dtrStart').value;
+    const endDate = document.getElementById('dtrEnd').value;
+    const statusMsg = document.getElementById('dtrStatusMsg');
+
+    if (!startDate || !endDate) {
+      statusMsg.className = 'err';
+      statusMsg.innerText = 'Please select both start and end dates.';
+      return;
+    }
+
+    statusMsg.className = '';
+    statusMsg.innerText = 'Loading time card...';
+
+    try {
+      const url = `${API_URL}?action=generateDTR&empId=${encodeURIComponent(targetId)}&startDate=${encodeURIComponent(startDate)}&endDate=${encodeURIComponent(endDate)}`;
+      const res = await (await fetch(url)).json();
+
+      if (!res.success) {
+        statusMsg.className = 'err';
+        statusMsg.innerText = res.error || 'Failed to generate DTR.';
+        return;
+      }
+
+      statusMsg.innerText = '';
+      document.getElementById('timeCardOutput').classList.remove('hidden');
+      document.getElementById('tcName').innerText = res.name;
+      document.getElementById('tcId').innerText = res.userId;
+      document.getElementById('tcDept').innerText = res.dept;
+      document.getElementById('tcPeriod').innerText = res.period;
+      document.getElementById('tcPrinted').innerText = res.printedAt;
+
+      const tbody = document.getElementById('tcBody');
+      tbody.innerHTML = '';
+      res.rows.forEach(r => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${r.date}</td>
+          <td>${r.dayType}</td>
+          <td>${r.inTime || '-'}</td>
+          <td>${r.outTime || '-'}</td>
+          <td>${r.work || '0.00'}</td>
+          <td>${r.late || '0.00'}</td>
+          <td>${r.early || '0.00'}</td>
+          <td>${r.leaveTaken || ''}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      const s = res.summary;
+      document.getElementById('tcSummary').innerHTML = `
+        <div class="stat-box"><div class="val">${s.workdayPresent} / ${s.workdayTotal}</div><div class="lbl">Workdays Present</div></div>
+        <div class="stat-box"><div class="val">${s.workdayAbsent}</div><div class="lbl">Workdays Absent</div></div>
+        <div class="stat-box"><div class="val">${Number(s.workdayHours).toFixed(2)}</div><div class="lbl">Regular Work Hrs</div></div>
+        <div class="stat-box"><div class="val">${Number(s.workdayLate).toFixed(2)}</div><div class="lbl">Total Late Hrs</div></div>
+        <div class="stat-box"><div class="val">${Number(s.workdayEarly).toFixed(2)}</div><div class="lbl">Undertime Hrs</div></div>
+        <div class="stat-box"><div class="val">${Number(s.restdayHours).toFixed(2)}</div><div class="lbl">Restday Hrs (${s.restdayPresent}d)</div></div>
+      `;
+    } catch (err) {
+      statusMsg.className = 'err';
+      statusMsg.innerText = 'Error loading DTR: ' + err.message;
+    }
+  }
+
+  function updateSubTypes() {
+    const type = document.getElementById('reqType').value;
+    const subSel = document.getElementById('reqSubType');
+    const optionsMap = {
+      'Overtime': ['Regular OT', 'Restday OT', 'Holiday OT'],
+      'Leave': ['Vacation Leave', 'Sick Leave', 'Emergency Leave', 'Leave Without Pay'],
+      'Official Business': ['Field Deployment', 'Client / Site Visit', 'Training / Seminar'],
+      'DTR Correction': ['Missed Time In', 'Missed Time Out', 'Biometric / GPS Issue']
+    };
+    subSel.innerHTML = '';
+    (optionsMap[type] || ['General']).forEach(optText => {
+      const opt = document.createElement('option');
+      opt.value = optText;
+      opt.textContent = optText;
+      subSel.appendChild(opt);
+    });
+  }
+
+  async function submitNewRequest() {
+    const btn = document.getElementById('submitReqBtn');
+    const msg = document.getElementById('reqSubmitMsg');
+    const payload = {
+      action: 'fileRequest',
+      empId: currentUser.empId,
+      name: currentUser.name,
+      managerId: currentUser.managerId || '',
+      type: document.getElementById('reqType').value,
+      subType: document.getElementById('reqSubType').value,
+      date: document.getElementById('reqDate').value,
+      timeOrHrs: document.getElementById('reqTimeOrHrs').value.trim(),
+      reason: document.getElementById('reqReason').value.trim()
+    };
+
+    if (!payload.date || !payload.timeOrHrs || !payload.reason) {
+      msg.className = 'err';
+      msg.innerText = 'Please fill in Date, Hours/Time Range, and Reason.';
+      return;
+    }
+
+    btn.disabled = true;
+    btn.innerText = 'Submitting...';
+    msg.innerText = '';
+
+    try {
+      const res = await (await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      })).json();
+
+      if (res.success) {
+        msg.className = 'ok';
+        msg.innerText = `Request ${res.reqId} submitted successfully!`;
+        document.getElementById('reqTimeOrHrs').value = '';
+        document.getElementById('reqReason').value = '';
+        await refreshDashboard();
+      } else {
+        msg.className = 'err';
+        msg.innerText = res.error || 'Submission failed.';
+      }
+    } catch (err) {
+      msg.className = 'err';
+      msg.innerText = 'Network error: ' + err.message;
+    } finally {
+      btn.disabled = false;
+      btn.innerText = 'Submit Request';
+    }
+  }
+
+  function statusBadge(status) {
+    const s = (status || 'Pending').toLowerCase();
+    const cls = s.includes('approv') ? 'st-approved' : (s.includes('reject') ? 'st-rejected' : 'st-pending');
+    return `<span class="status-pill ${cls}">${status || 'Pending'}</span>`;
+  }
+
+  function renderMyRequests(list) {
+    const tbody = document.getElementById('myReqBody');
+    if (list.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="10" style="text-align:center; color:#777;">No requests filed yet.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = list.map(r => `
+      <tr>
+        <td><strong>${r.reqId}</strong></td>
+        <td>${r.timestamp}</td>
+        <td>${r.type}</td>
+        <td>${r.subType}</td>
+        <td>${r.date}</td>
+        <td>${r.timeOrHrs}</td>
+        <td>${r.reason}</td>
+        <td>${statusBadge(r.mgrStatus)}</td>
+        <td>${statusBadge(r.admStatus)}</td>
+        <td>${statusBadge(r.finalStatus)}</td>
+      </tr>
+    `).join('');
+  }
+
+  function renderManagerQueue(list) {
+    const tbody = document.getElementById('mgrQueueBody');
+    if (list.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:#777;">No pending team requests.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = list.map(r => `
+      <tr>
+        <td><strong>${r.reqId}</strong></td>
+        <td>${r.name} (${r.empId})</td>
+        <td>${r.type} - ${r.subType}</td>
+        <td>${r.date}</td>
+        <td>${r.timeOrHrs}</td>
+        <td>${r.reason}</td>
+        <td>
+          <button class="btn-green" onclick="decideRequest('${r.reqId}', 'Manager', 'Approved')">Approve</button>
+          <button class="btn-red" onclick="decideRequest('${r.reqId}', 'Manager', 'Rejected')">Reject</button>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  function renderAdminQueue(list) {
+    const tbody = document.getElementById('adminQueueBody');
+    if (list.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; color:#777;">No manager-approved requests awaiting admin action.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = list.map(r => `
+      <tr>
+        <td><strong>${r.reqId}</strong></td>
+        <td>${r.name} (${r.empId})</td>
+        <td>${r.type} - ${r.subType}</td>
+        <td>${r.date}</td>
+        <td>${r.timeOrHrs}</td>
+        <td>${r.reason}</td>
+        <td>${statusBadge(r.mgrStatus)}</td>
+        <td>
+          <button class="btn-green" onclick="decideRequest('${r.reqId}', 'Admin', 'Approved')">Final Approve</button>
+          <button class="btn-red" onclick="decideRequest('${r.reqId}', 'Admin', 'Rejected')">Reject</button>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  async function decideRequest(reqId, level, decision) {
+    if (!confirm(`Mark ${reqId} as ${decision}?`)) return;
+    try {
+      const res = await (await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action: 'approveRequest',
+          reqId: reqId,
+          level: level,
+          decision: decision
+        })
+      })).json();
+
+      if (res.success) {
+        await refreshDashboard();
+      } else {
+        alert(res.error || 'Action failed.');
+      }
+    } catch (err) {
+      alert('Network error: ' + err.message);
+    }
+  }
+
+  async function loadSubordinateLogs() {
+    const subId = document.getElementById('subSelect').value;
+    const tbody = document.getElementById('subLogsBody');
+    if (!subId) return;
+
+    tbody.innerHTML = '<tr><td colspan="5">Loading logs...</td></tr>';
+    try {
+      const logs = await (await fetch(`${API_URL}?action=getSubLogs&subId=${encodeURIComponent(subId)}`)).json();
+      if (!logs || logs.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:#777;">No DTR logs found for this employee.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = logs.map(l => `
+        <tr>
+          <td>${l.time}</td>
+          <td><strong>${l.type}</strong></td>
+          <td>${l.coords}</td>
+          <td><a href="${l.map}" target="_blank" rel="noopener">Open Map</a></td>
+          <td><a href="${l.photo}" target="_blank" rel="noopener">View Selfie</a></td>
+        </tr>
+      `).join('');
+    } catch (err) {
+      tbody.innerHTML = `<tr><td colspan="5" class="err">Error: ${err.message}</td></tr>`;
+    }
+  }
+</script>
+</body>
+</html>
